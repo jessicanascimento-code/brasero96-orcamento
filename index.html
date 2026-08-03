@@ -14,6 +14,8 @@
     --brasero-orange:#ff7a1a;
     --brasero-yellow:#ffc42e;
     --brasero-cream:#fff6e9;
+    --brasero-gold:#f0c14b;
+    --brasero-gold-deep:#b9862c;
     --muted:#a89a8c;
   }
   *{box-sizing:border-box;}
@@ -147,6 +149,7 @@
     background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange));
     border-radius:4px;
   }
+  .rule.gold{ background:linear-gradient(90deg,var(--brasero-gold-deep),var(--brasero-gold)); }
   .lead{
     text-align:center;
     font-size:16px;
@@ -182,6 +185,151 @@
   }
   .detalhe-item p{ margin:0; font-size:15px; line-height:1.6; }
   .detalhe-item b{ color:var(--brasero-yellow); }
+
+  /* ---------- MODALIDADES ---------- */
+  .modalidades-grid{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    margin-top:30px;
+  }
+  .modalidade-card{
+    background:var(--brasero-black-soft);
+    border:1px solid #2a2119;
+    border-radius:18px;
+    padding:24px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .modalidade-card.rodizio::before{
+    content:"";
+    position:absolute; inset:0 0 auto 0; height:4px;
+    background:linear-gradient(90deg,var(--brasero-gold-deep),var(--brasero-gold));
+  }
+  .modalidade-card.personalizado::before{
+    content:"";
+    position:absolute; inset:0 0 auto 0; height:4px;
+    background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange));
+  }
+  .modalidade-tag{
+    display:inline-block;
+    font-family:'Poppins',sans-serif;
+    font-weight:800;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    padding:5px 12px;
+    border-radius:20px;
+    margin-bottom:12px;
+  }
+  .modalidade-card.rodizio .modalidade-tag{
+    background:linear-gradient(90deg,var(--brasero-gold-deep),var(--brasero-gold));
+    color:#241a08;
+  }
+  .modalidade-card.personalizado .modalidade-tag{
+    background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange));
+    color:#fff;
+  }
+  .modalidade-card h3{
+    font-family:'Poppins',sans-serif;
+    font-weight:800;
+    font-size:19px;
+    margin:0 0 10px;
+  }
+  .modalidade-card p{
+    font-size:14.5px;
+    line-height:1.7;
+    color:var(--brasero-cream);
+    margin:0 0 14px;
+  }
+  .modalidade-card ul{
+    margin:0; padding-left:18px;
+  }
+  .modalidade-card li{
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--muted);
+    margin-bottom:5px;
+  }
+  .modalidade-card li b{ color:var(--brasero-cream); }
+
+  /* ---------- SABORES ---------- */
+  .pacote-block{
+    margin-top:34px;
+  }
+  .pacote-header{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+  .pacote-header h3{
+    font-family:'Poppins',sans-serif;
+    font-weight:800;
+    font-size:20px;
+    margin:0;
+    text-align:center;
+  }
+  .pacote-block.premium h3{ color:var(--brasero-gold); }
+  .pacote-block.brasa h3{ color:var(--brasero-orange); }
+  .pacote-count{
+    text-align:center;
+    font-size:12.5px;
+    color:var(--muted);
+    margin:0 0 18px;
+  }
+  .sabores-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 16px;
+  }
+  .sabor-item{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:13px;
+    line-height:1.4;
+    padding:6px 0;
+    border-bottom:1px solid #201a14;
+  }
+  .sabor-item .num{
+    flex-shrink:0;
+    width:22px; height:22px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:10.5px; font-weight:800;
+    background:#241c15; color:var(--brasero-orange);
+    border:1px solid #382c22;
+  }
+  .pacote-block.premium .sabor-item .num.nobre{
+    background:linear-gradient(135deg,var(--brasero-gold-deep),var(--brasero-gold));
+    color:#241a08; border:none;
+  }
+  .nobres-note{
+    text-align:center; font-size:11.5px; color:var(--muted);
+    font-style:italic; margin-top:14px;
+  }
+  .inclusos-box{
+    background:var(--brasero-black-soft);
+    border:1px solid #2a2119;
+    border-radius:14px;
+    padding:18px 18px;
+    margin-top:22px;
+  }
+  .inclusos-box h4{
+    font-family:'Poppins',sans-serif; font-size:13px; font-weight:700;
+    color:var(--brasero-orange); margin:0 0 10px;
+    text-transform:uppercase; letter-spacing:.5px;
+    text-align:center;
+  }
+  .inclusos-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 14px;
+  }
+  .inclusos-grid span{
+    font-size:12.5px; color:var(--brasero-cream); line-height:1.5;
+  }
+  .inclusos-grid span::before{ content:"✔ "; color:#5fd97a; }
 
   /* ---------- REGRAS / PAGAMENTO ---------- */
   .box-regras{
@@ -293,6 +441,114 @@
     <div class="detalhe-item"><span class="icone">📦</span><p>Montagem, operação e <b>organização</b> ficam por nossa conta.</p></div>
     <div class="detalhe-item"><span class="icone">🧹</span><p>Ao final do evento, <b>realizamos a limpeza</b> da área utilizada, deixando o espaço limpo e organizado.</p></div>
     <div class="detalhe-item"><span class="icone">🏠</span><p>Eventos em condomínios: recomendamos verificar previamente as normas para utilização de churrasqueira a carvão.</p></div>
+  </div>
+</section>
+
+<!-- MODALIDADES DE ATENDIMENTO -->
+<section class="reveal">
+  <p class="eyebrow">Como funciona</p>
+  <div class="rule"></div>
+  <p class="lead">Você escolhe a modalidade que mais combina com o seu evento:</p>
+
+  <div class="modalidades-grid">
+    <div class="modalidade-card rodizio">
+      <span class="modalidade-tag">🔥 Rodízio de Espetinhos</span>
+      <h3>À vontade, tudo incluído</h3>
+      <p>Seus convidados aproveitam os espetinhos <b>livremente durante as 3 horas</b> de evento, sem contar unidades. Você escolhe até <b>25 sabores</b> (de acordo com o pacote) e paga um valor fixo por pessoa — já com tudo incluso.</p>
+      <ul>
+        <li>Sabores servidos <b>à vontade</b> durante todo o evento</li>
+        <li>Escolha entre o <b>Pacote Brasa</b> (17 sabores) ou o <b>Pacote Premium</b> (25 sabores, com carnes nobres)</li>
+        <li>Valor calculado de acordo com o <b>número de convidados</b></li>
+      </ul>
+    </div>
+
+    <div class="modalidade-card personalizado">
+      <span class="modalidade-tag">🍢 Personalizado</span>
+      <h3>Você monta, sabor por sabor</h3>
+      <p>Ideal pra quem quer <b>controlar exatamente</b> o que vai ser servido. Você escolhe os sabores e as quantidades desejadas, com pedido mínimo de <b>100 espetinhos</b>.</p>
+      <ul>
+        <li>Cobrança <b>por sabor e quantidade</b> escolhidos</li>
+        <li>Mínimo de <b>100 espetinhos</b> no total</li>
+        <li>Taxa fixa de serviço (estrutura, equipe e operação) somada ao valor dos espetinhos</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SABORES — PACOTE BRASA -->
+<section class="reveal pacote-block brasa">
+  <p class="eyebrow">Sabores</p>
+  <div class="rule"></div>
+  <div class="pacote-header">
+    <h3>Pacote Brasa</h3>
+  </div>
+  <p class="pacote-count">17 sabores à sua escolha</p>
+  <div class="sabores-grid">
+    <div class="sabor-item"><span class="num">01</span>Carne Bovina (Fraldinha)</div>
+    <div class="sabor-item"><span class="num">02</span>Carne Bovina (Lombinho)</div>
+    <div class="sabor-item"><span class="num">03</span>Frango</div>
+    <div class="sabor-item"><span class="num">04</span>Carne Suína</div>
+    <div class="sabor-item"><span class="num">05</span>Coração de Frango</div>
+    <div class="sabor-item"><span class="num">06</span>Tripa</div>
+    <div class="sabor-item"><span class="num">07</span>Linguiça Toscana</div>
+    <div class="sabor-item"><span class="num">08</span>Cupim Bovino</div>
+    <div class="sabor-item"><span class="num">09</span>Asa de Frango</div>
+    <div class="sabor-item"><span class="num">10</span>Coxinha da Asa</div>
+    <div class="sabor-item"><span class="num">11</span>Queijo Coalho</div>
+    <div class="sabor-item"><span class="num">12</span>Carne c/ Bacon</div>
+    <div class="sabor-item"><span class="num">13</span>Frango c/ Bacon</div>
+    <div class="sabor-item"><span class="num">14</span>Porco c/ Bacon</div>
+    <div class="sabor-item"><span class="num">15</span>Carne de Sol</div>
+    <div class="sabor-item"><span class="num">16</span>Medalhão de Queijo</div>
+    <div class="sabor-item"><span class="num">17</span>Picanha Suína</div>
+  </div>
+</section>
+
+<!-- SABORES — PACOTE PREMIUM -->
+<section class="reveal pacote-block premium">
+  <div class="pacote-header">
+    <h3>Pacote Premium</h3>
+  </div>
+  <p class="pacote-count">25 sabores à sua escolha</p>
+  <div class="sabores-grid">
+    <div class="sabor-item"><span class="num">01</span>Carne Bovina (Fraldinha)</div>
+    <div class="sabor-item"><span class="num">02</span>Carne Bovina (Lombinho)</div>
+    <div class="sabor-item"><span class="num">03</span>Frango</div>
+    <div class="sabor-item"><span class="num">04</span>Carne Suína</div>
+    <div class="sabor-item"><span class="num">05</span>Coração de Frango</div>
+    <div class="sabor-item"><span class="num">06</span>Tripa</div>
+    <div class="sabor-item"><span class="num">07</span>Linguiça Toscana</div>
+    <div class="sabor-item"><span class="num">08</span>Cupim Bovino</div>
+    <div class="sabor-item"><span class="num">09</span>Asa de Frango</div>
+    <div class="sabor-item"><span class="num">10</span>Coxinha da Asa</div>
+    <div class="sabor-item"><span class="num">11</span>Queijo Coalho</div>
+    <div class="sabor-item"><span class="num">12</span>Carne c/ Bacon</div>
+    <div class="sabor-item"><span class="num">13</span>Frango c/ Bacon</div>
+    <div class="sabor-item"><span class="num">14</span>Porco c/ Bacon</div>
+    <div class="sabor-item"><span class="num">15</span>Carne de Sol</div>
+    <div class="sabor-item"><span class="num">16</span>Medalhão de Queijo</div>
+    <div class="sabor-item"><span class="num">17</span>Picanha Suína</div>
+    <div class="sabor-item"><span class="num nobre">18</span>Picanha Nacional</div>
+    <div class="sabor-item"><span class="num nobre">19</span>Contrafilé</div>
+    <div class="sabor-item"><span class="num nobre">20</span>Cupim Tipo A</div>
+    <div class="sabor-item"><span class="num nobre">21</span>Costela de Carneiro</div>
+    <div class="sabor-item"><span class="num nobre">22</span>Medalhão de Carne</div>
+    <div class="sabor-item"><span class="num nobre">23</span>Medalhão de Porco</div>
+    <div class="sabor-item"><span class="num nobre">24</span>Medalhão de Frango</div>
+  </div>
+  <p class="nobres-note">Itens dourados = carnes nobres exclusivas do Pacote Premium.</p>
+
+  <div class="inclusos-box">
+    <h4>Tudo incluso no rodízio</h4>
+    <div class="inclusos-grid">
+      <span>Churrasqueiro profissional</span>
+      <span>Garçom</span>
+      <span>Estrutura completa</span>
+      <span>Montagem e desmontagem</span>
+      <span>Vinagrete da casa</span>
+      <span>Farofa especial</span>
+      <span>Molhos barbecue e mostarda e mel</span>
+    </div>
   </div>
 </section>
 
