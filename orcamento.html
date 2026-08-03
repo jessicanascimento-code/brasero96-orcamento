@@ -15,6 +15,8 @@
     --brasero-orange:#ff7a1a;
     --brasero-yellow:#ffc42e;
     --brasero-cream:#fff6e9;
+    --brasero-gold:#f0c14b;
+    --brasero-gold-deep:#b9862c;
     --brasero-ember:#3a1408;
     --ink:#241a12;
     --muted:#a89a8c;
@@ -80,7 +82,7 @@
     position:absolute; inset:0 0 auto 0; height:4px;
     background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange),var(--brasero-yellow));
   }
-  /* progress: 3 etapas */
+  /* progress: 4 etapas */
   .skewers{
     display:flex; justify-content:center; gap:10px;
     margin-bottom:22px;
@@ -134,7 +136,7 @@
   .grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; }
   .grid2 > div{ min-width:0; }
 
-  /* avisos fixos da etapa de sabores */
+  /* avisos fixos */
   .avisos{
     background:rgba(255,122,26,.08);
     border:1px solid rgba(255,122,26,.35);
@@ -192,6 +194,7 @@
   }
   .badge-basico{ background:#382c22; color:var(--muted); }
   .badge-premium{ background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange)); color:#fff; }
+  .badge-nobre{ background:linear-gradient(135deg,var(--brasero-gold-deep),var(--brasero-gold)); color:#241a08; }
   .sabor-preco{
     font-size:11.5px;
     color:var(--muted);
@@ -223,6 +226,23 @@
     font-weight:700;
     font-size:14px;
   }
+
+  .check-round{
+    width:26px; height:26px; border-radius:50%;
+    border:1.5px solid #382c22; background:#0c0a09;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; color:transparent; flex-shrink:0;
+    cursor:pointer; transition:.15s;
+  }
+  .check-round.marcado{
+    background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange));
+    border-color:transparent; color:#fff;
+  }
+  .pacote-block.premium .check-round.marcado{
+    background:linear-gradient(135deg,var(--brasero-gold-deep),var(--brasero-gold));
+    color:#241a08;
+  }
+  .sabor-row.clicavel{ cursor:pointer; }
 
   .total-bar{
     background:#0c0a09;
@@ -313,6 +333,52 @@
   .footer-note a{ color:var(--brasero-orange); text-decoration:none; }
   @media (max-width:380px){ .grid2{ grid-template-columns:1fr; } }
 
+  /* ---------- MODALIDADE ---------- */
+  .modalidade-opcoes{ display:flex; flex-direction:column; gap:16px; }
+  .modalidade-opcao{
+    background:#0c0a09;
+    border:1.5px solid #382c22;
+    border-radius:14px;
+    padding:18px 16px;
+    cursor:pointer;
+    transition:border-color .15s, transform .1s;
+  }
+  .modalidade-opcao:active{ transform:scale(.98); }
+  .modalidade-opcao.rodizio:hover, .modalidade-opcao.rodizio.selecionado{ border-color:var(--brasero-gold); }
+  .modalidade-opcao.personalizado:hover, .modalidade-opcao.personalizado.selecionado{ border-color:var(--brasero-orange); }
+  .modalidade-opcao .tag{
+    display:inline-block; font-size:11px; font-weight:800; letter-spacing:.5px;
+    text-transform:uppercase; padding:4px 10px; border-radius:20px; margin-bottom:10px;
+  }
+  .modalidade-opcao.rodizio .tag{ background:linear-gradient(90deg,var(--brasero-gold-deep),var(--brasero-gold)); color:#241a08; }
+  .modalidade-opcao.personalizado .tag{ background:linear-gradient(90deg,var(--brasero-red),var(--brasero-orange)); color:#fff; }
+  .modalidade-opcao h4{ font-family:'Poppins',sans-serif; font-size:16px; margin:0 0 6px; }
+  .modalidade-opcao p{ font-size:13px; color:var(--muted); line-height:1.6; margin:0; }
+  .modalidade-opcao .escolher{
+    display:inline-block; margin-top:12px; font-size:12.5px; font-weight:700;
+    color:var(--brasero-cream);
+  }
+  .modalidade-opcao .escolher::after{ content:" →"; }
+
+  /* ---------- PACOTE TABS (rodízio) ---------- */
+  .pacote-tabs{ display:flex; gap:8px; margin-bottom:16px; }
+  .pacote-tab{
+    flex:1; text-align:center; padding:11px 8px; border-radius:10px;
+    border:1.5px solid #382c22; background:#0c0a09; cursor:pointer;
+    font-family:'Poppins',sans-serif; font-weight:700; font-size:13px;
+    color:var(--muted); transition:.15s;
+  }
+  .pacote-tab.ativo.brasa{ border-color:var(--brasero-orange); color:var(--brasero-orange); background:rgba(255,122,26,.08); }
+  .pacote-tab.ativo.premium{ border-color:var(--brasero-gold); color:var(--brasero-gold); background:rgba(240,193,75,.08); }
+  .pacote-preco-info{
+    text-align:center; font-size:13px; color:var(--muted); margin-bottom:16px;
+  }
+  .pacote-preco-info b{ color:var(--brasero-yellow); font-size:15px; }
+  .sabores-limite{
+    text-align:center; font-size:12px; color:var(--muted); margin-bottom:10px;
+  }
+  .sabores-limite b{ color:var(--brasero-cream); }
+
   /* ---------- tela de transição ---------- */
   .overlay-transicao{
     position:fixed; inset:0;
@@ -350,16 +416,16 @@
     <source srcset="logo.webp" type="image/webp">
     <img src="logo.png" alt="Brasero 96 - Espetinhos para eventos" class="logo-img" width="130" height="130">
   </picture>
-  <p class="tagline">Monte a base do seu or&ccedil;amento em 3 passos &#128293;</p>
+  <p class="tagline">Monte a base do seu or&ccedil;amento em poucos passos &#128293;</p>
 </div>
 
 <div class="card">
   <div class="skewers" id="skewers">
-    <span data-i="1">&#128293;</span><span data-i="2">&#128293;</span><span data-i="3">&#128293;</span>
+    <span data-i="1">&#128293;</span><span data-i="2">&#128293;</span><span data-i="3">&#128293;</span><span data-i="4">&#128293;</span>
   </div>
 
-  <!-- ETAPA 1 -->
-  <div class="step" id="step-1">
+  <!-- ETAPA: DADOS DO EVENTO -->
+  <div class="step" id="step-dados">
     <p class="step-title">Sobre o seu evento</p>
     <p class="step-sub">Pra começar, conta pra gente um pouco sobre a ocasião.</p>
 
@@ -396,11 +462,34 @@
     <input type="text" id="f-local" placeholder="Ex: Fortaleza - Aldeota">
     <p class="hint">Eventos fora de Fortaleza ou Região Metropolitana têm taxa de deslocamento a combinar.</p>
 
-    <p class="error-msg" id="err-1">Preenche seu nome e o nº de convidados pra continuar 🙂</p>
+    <p class="error-msg" id="err-dados">Preenche seu nome e o nº de convidados pra continuar 🙂</p>
   </div>
 
-  <!-- ETAPA 2 -->
-  <div class="step" id="step-2" style="display:none;">
+  <!-- ETAPA: MODALIDADE -->
+  <div class="step" id="step-modalidade" style="display:none;">
+    <p class="step-title">Como você prefere?</p>
+    <p class="step-sub">Escolha a modalidade de atendimento do seu evento.</p>
+
+    <div class="modalidade-opcoes">
+      <div class="modalidade-opcao rodizio" id="opcao-rodizio">
+        <span class="tag">🔥 Rodízio</span>
+        <h4>À vontade, tudo incluído</h4>
+        <p>Seus convidados aproveitam os espetinhos livremente durante as 3 horas do evento. Você escolhe até 25 sabores e paga um valor fixo por pessoa, já com tudo incluso.</p>
+        <span class="escolher">Escolher rodízio</span>
+      </div>
+
+      <div class="modalidade-opcao personalizado" id="opcao-personalizado">
+        <span class="tag">🍢 Personalizado</span>
+        <h4>Você monta, sabor por sabor</h4>
+        <p>Escolha os sabores e as quantidades desejadas. Pedido mínimo de 100 espetinhos, cobrados por sabor selecionado, mais a taxa fixa de serviço.</p>
+        <span class="escolher">Escolher personalizado</span>
+      </div>
+    </div>
+    <p class="error-msg" id="err-modalidade">Escolha uma das modalidades pra continuar 🙂</p>
+  </div>
+
+  <!-- ETAPA: PERSONALIZADO (sabores) -->
+  <div class="step" id="step-personalizado" style="display:none;">
     <p class="step-title">Monte seu cardápio</p>
     <p class="step-sub">Escolha os sabores e as quantidades desejadas.</p>
 
@@ -418,11 +507,30 @@
       <span>Total: <b id="total-espetos">0</b> espetos</span>
       <span>Estimado: <b id="total-valor">R$ 0,00</b></span>
     </div>
-    <p class="error-msg" id="err-2">Você precisa selecionar pelo menos 100 espetos pra continuar (faltam <span id="err-2-faltam">100</span>).</p>
+    <p class="error-msg" id="err-personalizado">Você precisa selecionar pelo menos 100 espetos pra continuar (faltam <span id="err-personalizado-faltam">100</span>).</p>
   </div>
 
-  <!-- ETAPA 3 (observação + resumo, unificados) -->
-  <div class="step" id="step-3" style="display:none;">
+  <!-- ETAPA: RODÍZIO (pacote + sabores) -->
+  <div class="step" id="step-rodizio" style="display:none;">
+    <p class="step-title">Escolha seu pacote</p>
+    <p class="step-sub">Selecione o pacote e os sabores do rodízio.</p>
+
+    <div class="pacote-tabs">
+      <div class="pacote-tab brasa" id="tab-brasa">🔥 Brasa (17 sabores)</div>
+      <div class="pacote-tab premium" id="tab-premium">👑 Premium (25 sabores)</div>
+    </div>
+
+    <p class="pacote-preco-info" id="pacote-preco-info"></p>
+    <p class="sabores-limite" id="sabores-limite"></p>
+
+    <div id="rodizio-sabores-container"></div>
+
+    <p class="aviso-disclaimer" style="margin-top:14px;">Os valores estimados podem sofrer alteração sem aviso prévio. Serviço, estrutura, vinagrete, farofa e molhos já estão inclusos.</p>
+    <p class="error-msg" id="err-rodizio">Escolha um pacote e pelo menos 1 sabor pra continuar.</p>
+  </div>
+
+  <!-- ETAPA: RESUMO -->
+  <div class="step" id="step-resumo" style="display:none;">
     <p class="step-title">Quase lá!</p>
     <p class="step-sub">Se quiser, deixe uma observação. Depois confira o resumo e envie pelo WhatsApp.</p>
 
@@ -456,6 +564,7 @@ const CONFIG = {
   // Cole aqui a URL do seu Web App do Apps Script (veja o arquivo LEIA-ME.md).
   SHEETS_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbxmE5nG5yseYpuyX9Yy5AkNeWxWt32-8jrg9dO5Qj9FPN9Nf1AeNQFb0QBDKHuuji58Hw/exec",
 
+  // ---------- MODALIDADE PERSONALIZADA ----------
   // Quantidade mínima de espetos por pedido (soma de todos os sabores).
   MINIMO_ESPETOS: 100,
 
@@ -490,7 +599,41 @@ const CONFIG = {
     { nome:"Picanha Nacional", categoria:"Carne Bovina", nivel:"Premium", preco:12.00 },
     { nome:"Medalhão (Lombinho e Bacon)", categoria:"Carne Bovina", nivel:"Premium", preco:10.00 },
     { nome:"Costela de Carneiro", categoria:"Carne Carneiro", nivel:"Premium", preco:11.00 }
-  ]
+  ],
+
+  // ---------- MODALIDADE RODÍZIO ----------
+  RODIZIO: {
+    // Sabores do Pacote Brasa (17 opções)
+    SABORES_BRASA: [
+      "Carne Bovina (Fraldinha)", "Carne Bovina (Lombinho)", "Frango", "Carne Suína",
+      "Coração de Frango", "Tripa", "Linguiça Toscana", "Cupim Bovino", "Asa de Frango",
+      "Coxinha da Asa", "Queijo Coalho", "Carne c/ Bacon", "Frango c/ Bacon",
+      "Porco c/ Bacon", "Carne de Sol", "Medalhão de Queijo", "Picanha Suína"
+    ],
+    // Carnes nobres exclusivas do Pacote Premium (além dos 17 sabores acima = 24 no total;
+    // a proposta comercial menciona "+8 carnes nobres" mas somente 7 aparecem listadas —
+    // conferir com a Jessica se falta incluir uma 8ª opção)
+    SABORES_NOBRES_PREMIUM: [
+      "Picanha Nacional", "Contrafilé", "Cupim Tipo A", "Costela de Carneiro",
+      "Medalhão de Carne", "Medalhão de Porco", "Medalhão de Frango"
+    ],
+    // Faixas de preço por pessoa, conforme a Proposta Comercial (Pacote Brasa / Pacote Premium).
+    // Cálculo: se o nº de convidados não bater exatamente com uma faixa, usa-se a faixa mais
+    // próxima (acima ou abaixo) e multiplica-se pelo nº real de convidados informado.
+    TIERS: [
+      { pessoas:15,  brasa:79.80, premium:89.80 },
+      { pessoas:20,  brasa:69.90, premium:79.90 },
+      { pessoas:30,  brasa:59.90, premium:69.90 },
+      { pessoas:40,  brasa:54.90, premium:64.90 },
+      { pessoas:50,  brasa:51.90, premium:61.90 },
+      { pessoas:60,  brasa:49.90, premium:59.90 },
+      { pessoas:70,  brasa:47.90, premium:57.90 },
+      { pessoas:80,  brasa:46.90, premium:56.90 },
+      { pessoas:100, brasa:45.90, premium:55.90 },
+      { pessoas:150, brasa:43.90, premium:53.90 },
+      { pessoas:200, brasa:41.90, premium:51.90 }
+    ]
+  }
 };
 
 /* ========================================================================= */
@@ -500,13 +643,19 @@ const CONFIG = {
 const SESSION_ID = "brasero_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
 
 const state = {
-  step: 1,
-  saboresQtd: {}, // nome do sabor -> nº de blocos de 5 selecionados
+  step: "dados",
+  historico: ["dados"],
+  modalidade: null,        // "personalizado" | "rodizio"
+  saboresQtd: {},          // personalizado: nome do sabor -> nº de blocos de 5
+  rodizioPacote: null,     // "brasa" | "premium"
+  rodizioSabores: [],      // rodízio: nomes dos sabores marcados
   obs: ""
 };
 
 const $ = (id) => document.getElementById(id);
 const fmtMoeda = (v) => "R$ " + v.toFixed(2).replace(".", ",");
+
+/* ---------------------- MODALIDADE PERSONALIZADA ---------------------- */
 
 function totalEspetos(){
   return Object.values(state.saboresQtd).reduce((soma, q) => soma + q, 0) * CONFIG.UNIDADES_POR_BLOCO;
@@ -522,7 +671,7 @@ function totalValor(){
 function valorServico(){
   return CONFIG.VALOR_SERVICO;
 }
-function valorFinalTotal(){
+function valorFinalTotalPersonalizado(){
   return totalValor() + valorServico();
 }
 
@@ -582,7 +731,7 @@ function renderTotal(){
   $("total-bar").classList.toggle("abaixo-minimo", espetos < CONFIG.MINIMO_ESPETOS);
 }
 
-function listaSaboresSelecionados(){
+function listaSaboresSelecionadosPersonalizado(){
   return CONFIG.SABORES
     .filter(s => (state.saboresQtd[s.nome] || 0) > 0)
     .map(s => {
@@ -591,17 +740,134 @@ function listaSaboresSelecionados(){
     });
 }
 
-function renderResumo(){
-  const sabores = listaSaboresSelecionados();
-  const linhasSabores = sabores.map(s => `${s.unidades} un. — ${s.nome} (${s.nivel}) — ${fmtMoeda(s.subtotal)}`).join("<br>");
-  $("resumo").innerHTML = `
+/* ------------------------- MODALIDADE RODÍZIO ------------------------- */
+
+function limiteSaboresRodizio(){
+  return state.rodizioPacote === "premium" ? 25 : 17;
+}
+
+function saboresDisponiveisRodizio(){
+  if (state.rodizioPacote === "premium"){
+    return [
+      ...CONFIG.RODIZIO.SABORES_BRASA.map(nome => ({ nome, nobre:false })),
+      ...CONFIG.RODIZIO.SABORES_NOBRES_PREMIUM.map(nome => ({ nome, nobre:true }))
+    ];
+  }
+  return CONFIG.RODIZIO.SABORES_BRASA.map(nome => ({ nome, nobre:false }));
+}
+
+function encontrarTierMaisProxima(convidados){
+  const n = convidados > 0 ? convidados : 1;
+  let melhor = CONFIG.RODIZIO.TIERS[0];
+  let menorDist = Math.abs(n - melhor.pessoas);
+  CONFIG.RODIZIO.TIERS.forEach(t => {
+    const d = Math.abs(n - t.pessoas);
+    if (d < menorDist){ menorDist = d; melhor = t; }
+  });
+  return melhor;
+}
+
+function valorPorPessoaRodizio(){
+  if (!state.rodizioPacote) return 0;
+  const tier = encontrarTierMaisProxima(parseInt($("f-convidados").value) || 0);
+  return state.rodizioPacote === "premium" ? tier.premium : tier.brasa;
+}
+
+function valorFinalTotalRodizio(){
+  const convidados = parseInt($("f-convidados").value) || 0;
+  return valorPorPessoaRodizio() * convidados;
+}
+
+function selecionarPacoteRodizio(pacote){
+  state.rodizioPacote = pacote;
+  // remove sabores que não existem mais no pacote escolhido (ex: nobres ao trocar pra Brasa)
+  const nomesDisponiveis = saboresDisponiveisRodizio().map(s => s.nome);
+  state.rodizioSabores = state.rodizioSabores.filter(n => nomesDisponiveis.includes(n));
+  renderPacoteTabs();
+  renderRodizioSabores();
+  renderPacotePrecoInfo();
+}
+
+function renderPacoteTabs(){
+  $("tab-brasa").classList.toggle("ativo", state.rodizioPacote === "brasa");
+  $("tab-premium").classList.toggle("ativo", state.rodizioPacote === "premium");
+}
+
+function renderPacotePrecoInfo(){
+  if (!state.rodizioPacote){
+    $("pacote-preco-info").textContent = "";
+    $("sabores-limite").textContent = "";
+    return;
+  }
+  const convidados = parseInt($("f-convidados").value) || 0;
+  const valorPessoa = valorPorPessoaRodizio();
+  $("pacote-preco-info").innerHTML = `Estimado: <b>${fmtMoeda(valorPessoa)}</b> por pessoa &middot; total para ${convidados || "?"} pessoas: <b>${fmtMoeda(valorFinalTotalRodizio())}</b>`;
+  $("sabores-limite").innerHTML = `Escolha até <b>${limiteSaboresRodizio()} sabores</b> — selecionados: <b>${state.rodizioSabores.length}</b>`;
+}
+
+function renderRodizioSabores(){
+  const container = $("rodizio-sabores-container");
+  container.innerHTML = "";
+  if (!state.rodizioPacote) return;
+
+  const limite = limiteSaboresRodizio();
+  saboresDisponiveisRodizio().forEach(sabor => {
+    const marcado = state.rodizioSabores.includes(sabor.nome);
+    const row = document.createElement("div");
+    row.className = "sabor-row clicavel";
+    const badge = sabor.nobre ? '<span class="badge badge-nobre">Nobre</span>' : "";
+    row.innerHTML = `
+      <div class="sabor-info">
+        <span class="nome">${sabor.nome}</span>${badge}
+      </div>
+      <div class="check-round ${marcado ? "marcado" : ""}">&#10003;</div>
+    `;
+    row.onclick = () => {
+      const jaMarcado = state.rodizioSabores.includes(sabor.nome);
+      if (jaMarcado){
+        state.rodizioSabores = state.rodizioSabores.filter(n => n !== sabor.nome);
+      } else {
+        if (state.rodizioSabores.length >= limite) return; // limite atingido
+        state.rodizioSabores.push(sabor.nome);
+      }
+      renderRodizioSabores();
+      renderPacotePrecoInfo();
+    };
+    container.appendChild(row);
+  });
+}
+
+$("tab-brasa").onclick = () => selecionarPacoteRodizio("brasa");
+$("tab-premium").onclick = () => selecionarPacoteRodizio("premium");
+
+/* ------------------------------ RESUMO -------------------------------- */
+
+function dadosBaseResumo(){
+  return `
     <div class="summary-block">
       <div><b>${$("f-nome").value || "-"}</b> <span class="muted-small">${$("f-telefone").value || ""}</span></div>
       <div>${$("f-tipo").value || "Tipo não informado"} · ${$("f-convidados").value || "?"} pessoas</div>
       <div class="muted-small">${$("f-data").value || "Data a combinar"} · ${$("f-local").value || "Local a combinar"}</div>
     </div>
+  `;
+}
+
+function renderResumo(){
+  if (state.modalidade === "rodizio"){
+    renderResumoRodizio();
+  } else {
+    renderResumoPersonalizado();
+  }
+}
+
+function renderResumoPersonalizado(){
+  const sabores = listaSaboresSelecionadosPersonalizado();
+  const linhasSabores = sabores.map(s => `${s.unidades} un. — ${s.nome} (${s.nivel}) — ${fmtMoeda(s.subtotal)}`).join("<br>");
+  $("resumo").innerHTML = `
+    ${dadosBaseResumo()}
     <div class="summary-block">
-      <div><b>Sabores:</b></div>
+      <div><b>Modalidade:</b> Personalizado</div>
+      <div style="margin-top:8px;"><b>Sabores:</b></div>
       <div>${linhasSabores || "nenhum selecionado"}</div>
       ${$("f-obs").value ? `<div style="margin-top:8px;"><b>Observações:</b> ${$("f-obs").value}</div>` : ""}
     </div>
@@ -619,13 +885,33 @@ function renderResumo(){
           <li>Limpeza e organização</li>
         </ul>
       </div>
-      <div class="valor-linha" style="margin-top:6px; padding-top:6px; border-top:1px solid #2a2119;"><span class="valor-label">Valor total:</span> <b>${fmtMoeda(valorFinalTotal())}</b></div>
+      <div class="valor-linha" style="margin-top:6px; padding-top:6px; border-top:1px solid #2a2119;"><span class="valor-label">Valor total:</span> <b>${fmtMoeda(valorFinalTotalPersonalizado())}</b></div>
+    </div>
+  `;
+}
+
+function renderResumoRodizio(){
+  const nomePacote = state.rodizioPacote === "premium" ? "Premium (25 sabores)" : "Brasa (17 sabores)";
+  const linhasSabores = state.rodizioSabores.join("<br>");
+  const convidados = parseInt($("f-convidados").value) || 0;
+  const valorPessoa = valorPorPessoaRodizio();
+  $("resumo").innerHTML = `
+    ${dadosBaseResumo()}
+    <div class="summary-block">
+      <div><b>Modalidade:</b> Rodízio — Pacote ${nomePacote}</div>
+      <div style="margin-top:8px;"><b>Sabores escolhidos (${state.rodizioSabores.length}/${limiteSaboresRodizio()}):</b></div>
+      <div>${linhasSabores || "nenhum selecionado"}</div>
+      ${$("f-obs").value ? `<div style="margin-top:8px;"><b>Observações:</b> ${$("f-obs").value}</div>` : ""}
+    </div>
+    <div class="summary-block resumo-valores">
+      <div class="valor-linha"><span class="valor-label">Valor por pessoa:</span> <b>${fmtMoeda(valorPessoa)}</b></div>
+      <div class="valor-linha"><span class="valor-label">Nº de convidados:</span> <b>${convidados}</b></div>
+      <div class="valor-linha" style="margin-top:6px; padding-top:6px; border-top:1px solid #2a2119;"><span class="valor-label">Valor total (tudo incluso):</span> <b>${fmtMoeda(valorFinalTotalRodizio())}</b></div>
     </div>
   `;
 }
 
 function buildMensagem(){
-  const sabores = listaSaboresSelecionados();
   const linhas = [
     "Olá! Gostaria de solicitar um orçamento para meu evento com o Brasero 96 \u{1F525}",
     "",
@@ -635,16 +921,38 @@ function buildMensagem(){
     `Data prevista: ${$("f-data").value || "a combinar"}`,
     `Local: ${$("f-local").value || "a combinar"}`,
     `Nº de convidados: ${$("f-convidados").value || "-"}`,
-    "",
-    "*Cardápio desejado:*",
-    ...sabores.map(s => `- ${s.unidades} un. ${s.nome} (${s.nivel}) — ${fmtMoeda(s.subtotal)}`),
-    "",
-    `Total de Espetinhos: ${totalEspetos()} espetos`,
-    `Valor dos espetinhos: ${fmtMoeda(totalValor())}`,
-    `Valor do serviço: ${fmtMoeda(valorServico())}`,
-    "",
-    `*Valor total: ${fmtMoeda(valorFinalTotal())}*`,
+    ""
   ];
+
+  if (state.modalidade === "rodizio"){
+    const nomePacote = state.rodizioPacote === "premium" ? "Premium (25 sabores)" : "Brasa (17 sabores)";
+    linhas.push(
+      `*Modalidade: Rodízio — Pacote ${nomePacote}*`,
+      "",
+      "*Sabores escolhidos:*",
+      ...state.rodizioSabores.map(nome => `- ${nome}`),
+      "",
+      `Valor por pessoa: ${fmtMoeda(valorPorPessoaRodizio())}`,
+      `Nº de convidados: ${$("f-convidados").value || "-"}`,
+      "",
+      `*Valor total (tudo incluso): ${fmtMoeda(valorFinalTotalRodizio())}*`
+    );
+  } else {
+    const sabores = listaSaboresSelecionadosPersonalizado();
+    linhas.push(
+      "*Modalidade: Personalizado*",
+      "",
+      "*Cardápio desejado:*",
+      ...sabores.map(s => `- ${s.unidades} un. ${s.nome} (${s.nivel}) — ${fmtMoeda(s.subtotal)}`),
+      "",
+      `Total de Espetinhos: ${totalEspetos()} espetos`,
+      `Valor dos espetinhos: ${fmtMoeda(totalValor())}`,
+      `Valor do serviço: ${fmtMoeda(valorServico())}`,
+      "",
+      `*Valor total: ${fmtMoeda(valorFinalTotalPersonalizado())}*`
+    );
+  }
+
   if ($("f-obs").value) linhas.push("", `*Observações:* ${$("f-obs").value}`);
   linhas.push("", "_Valores estimados, sujeitos a alteração sem aviso prévio._");
   linhas.push("", "Aguardo o retorno com os valores. Obrigado!");
@@ -657,9 +965,34 @@ function logNoSheets(){
   if (enviandoLog) return; // evita disparo duplicado se a função for chamada de novo antes de terminar
   enviandoLog = true;
 
-  const sabores = listaSaboresSelecionados()
-    .map(s => `${s.unidades}x ${s.nome} (${s.nivel})`)
-    .join(" | ");
+  let sabores = "";
+  let totalEspetosLog = "";
+  let valorEspetinhosLog = "0.00";
+  let valorServicoLog = "0.00";
+  let valorTotalLog = "0.00";
+  let modalidadeLog = "";
+  let pacoteLog = "";
+
+  if (state.modalidade === "rodizio"){
+    modalidadeLog = "Rodízio";
+    pacoteLog = state.rodizioPacote === "premium" ? "Premium" : (state.rodizioPacote === "brasa" ? "Brasa" : "");
+    sabores = state.rodizioSabores.join(" | ");
+    totalEspetosLog = "À vontade (rodízio)";
+    valorEspetinhosLog = "0.00";
+    valorServicoLog = "Incluso no pacote";
+    valorTotalLog = valorFinalTotalRodizio().toFixed(2);
+  } else if (state.modalidade === "personalizado"){
+    modalidadeLog = "Personalizado";
+    pacoteLog = "";
+    sabores = listaSaboresSelecionadosPersonalizado()
+      .map(s => `${s.unidades}x ${s.nome} (${s.nivel})`)
+      .join(" | ");
+    totalEspetosLog = totalEspetos();
+    valorEspetinhosLog = totalValor().toFixed(2);
+    valorServicoLog = valorServico().toFixed(2);
+    valorTotalLog = valorFinalTotalPersonalizado().toFixed(2);
+  }
+
   const params = new URLSearchParams({
     sessionId: SESSION_ID,
     nome: $("f-nome").value,
@@ -668,11 +1001,13 @@ function logNoSheets(){
     data: $("f-data").value,
     local: $("f-local").value,
     convidados: $("f-convidados").value,
+    modalidade: modalidadeLog,
+    pacote: pacoteLog,
     sabores: sabores,
-    totalEspetos: totalEspetos(),
-    valorEspetinhos: totalValor().toFixed(2),
-    valorServico: valorServico().toFixed(2),
-    valorTotal: valorFinalTotal().toFixed(2),
+    totalEspetos: totalEspetosLog,
+    valorEspetinhos: valorEspetinhosLog,
+    valorServico: valorServicoLog,
+    valorTotal: valorTotalLog,
     observacoes: $("f-obs").value,
     callback: "jsonpCallback"
   });
@@ -686,17 +1021,29 @@ function logNoSheets(){
   setTimeout(() => { script.remove(); enviandoLog = false; }, 8000);
 }
 
+/* ------------------------------ NAVEGAÇÃO ------------------------------ */
+
 function validaEtapa(step){
-  if (step === 1){
+  if (step === "dados"){
     const ok = $("f-nome").value.trim() && $("f-convidados").value;
-    $("err-1").style.display = ok ? "none" : "block";
+    $("err-dados").style.display = ok ? "none" : "block";
     return ok;
   }
-  if (step === 2){
+  if (step === "modalidade"){
+    const ok = !!state.modalidade;
+    $("err-modalidade").style.display = ok ? "none" : "block";
+    return ok;
+  }
+  if (step === "personalizado"){
     const espetos = totalEspetos();
     const ok = espetos >= CONFIG.MINIMO_ESPETOS;
-    $("err-2-faltam").textContent = Math.max(CONFIG.MINIMO_ESPETOS - espetos, 0);
-    $("err-2").style.display = ok ? "none" : "block";
+    $("err-personalizado-faltam").textContent = Math.max(CONFIG.MINIMO_ESPETOS - espetos, 0);
+    $("err-personalizado").style.display = ok ? "none" : "block";
+    return ok;
+  }
+  if (step === "rodizio"){
+    const ok = !!state.rodizioPacote && state.rodizioSabores.length > 0;
+    $("err-rodizio").style.display = ok ? "none" : "block";
     return ok;
   }
   return true;
@@ -708,18 +1055,37 @@ function toggleInfoServico(){
   el.style.display = el.style.display === "none" ? "block" : "none";
 }
 
-function goTo(step){
+// mapeia cada etapa pra um número de "espeto" no indicador de progresso (1 a 4)
+const PROGRESSO = { dados:1, modalidade:2, personalizado:3, rodizio:3, resumo:4 };
+
+function mostrarEtapa(step){
   document.querySelectorAll(".step").forEach(el => el.style.display = "none");
   $("step-" + step).style.display = "block";
   state.step = step;
+  const progresso = PROGRESSO[step] || 1;
   document.querySelectorAll("#skewers span").forEach(s => {
-    s.classList.toggle("done", parseInt(s.dataset.i) <= step);
+    s.classList.toggle("done", parseInt(s.dataset.i) <= progresso);
   });
-  $("btn-voltar").style.visibility = step === 1 ? "hidden" : "visible";
-  $("btn-avancar").style.display = step === 3 ? "none" : "inline-block";
-  if (step === 2){ renderSabores(); renderTotal(); }
-  if (step === 3) renderResumo();
+  $("btn-voltar").style.visibility = step === "dados" ? "hidden" : "visible";
+  $("btn-avancar").style.display = step === "resumo" ? "none" : "inline-block";
+
+  if (step === "personalizado"){ renderSabores(); renderTotal(); }
+  if (step === "rodizio"){ renderPacoteTabs(); renderRodizioSabores(); renderPacotePrecoInfo(); }
+  if (step === "resumo") renderResumo();
+
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function irPara(step, { empilhar = true } = {}){
+  if (empilhar) state.historico.push(step);
+  mostrarEtapa(step);
+}
+
+function voltarEtapa(){
+  if (state.historico.length <= 1) return;
+  state.historico.pop();
+  const anterior = state.historico[state.historico.length - 1];
+  mostrarEtapa(anterior);
 }
 
 // ---------- transição entre telas ----------
@@ -732,16 +1098,40 @@ function transicao(callback){
   }, 2000);
 }
 
+function proximaEtapaApos(step){
+  if (step === "dados") return "modalidade";
+  if (step === "modalidade") return state.modalidade === "rodizio" ? "rodizio" : "personalizado";
+  if (step === "personalizado") return "resumo";
+  if (step === "rodizio") return "resumo";
+  return "resumo";
+}
+
 $("btn-avancar").onclick = () => {
   if (!validaEtapa(state.step)) return;
-  logNoSheets();
-  transicao(() => goTo(Math.min(state.step + 1, 3)));
+  if (state.step === "dados") logNoSheets();
+  const destino = proximaEtapaApos(state.step);
+  transicao(() => irPara(destino));
 };
 $("btn-voltar").onclick = () => {
-  transicao(() => goTo(Math.max(state.step - 1, 1)));
+  transicao(() => voltarEtapa());
 };
 
-$("f-obs").addEventListener("input", () => { if (state.step === 3) renderResumo(); });
+// seleção de modalidade
+$("opcao-rodizio").onclick = () => {
+  state.modalidade = "rodizio";
+  document.querySelectorAll(".modalidade-opcao").forEach(el => el.classList.remove("selecionado"));
+  $("opcao-rodizio").classList.add("selecionado");
+  $("err-modalidade").style.display = "none";
+};
+$("opcao-personalizado").onclick = () => {
+  state.modalidade = "personalizado";
+  document.querySelectorAll(".modalidade-opcao").forEach(el => el.classList.remove("selecionado"));
+  $("opcao-personalizado").classList.add("selecionado");
+  $("err-modalidade").style.display = "none";
+};
+
+$("f-obs").addEventListener("input", () => { if (state.step === "resumo") renderResumo(); });
+$("f-convidados").addEventListener("input", () => { if (state.step === "rodizio") renderPacotePrecoInfo(); });
 
 $("link-voltar-inicio").addEventListener("click", (e) => {
   e.preventDefault();
@@ -755,7 +1145,7 @@ $("btn-enviar").onclick = () => {
   window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${texto}`, "_blank");
 };
 
-goTo(1);
+mostrarEtapa("dados");
 </script>
 </body>
 </html>
