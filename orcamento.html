@@ -1108,7 +1108,7 @@ function proximaEtapaApos(step){
 
 $("btn-avancar").onclick = () => {
   if (!validaEtapa(state.step)) return;
-  if (state.step === "dados") logNoSheets();
+  logNoSheets();
   const destino = proximaEtapaApos(state.step);
   transicao(() => irPara(destino));
 };
