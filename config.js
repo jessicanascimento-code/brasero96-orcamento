@@ -1,12 +1,6 @@
-/* Conexão com o Supabase. Preencha com os dados do seu projeto
-   (Supabase > Project Settings > API: "Project URL" e a chave "anon public").
-   A chave anon é pública por natureza; quem protege a edição são as regras do banco (schema.sql).
-   Deixe em branco para usar o modo demonstração (salva só no navegador). */
+/* Endereço do Apps Script da planilha (Implantar > Gerenciar implantações > URL do app da Web).
+   Ele registra os orçamentos, faz o login do painel e guarda os dados do site.
+   Se trocar de implantação, atualize esta URL. Deixe em branco para o modo demonstração. */
 window.B96_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",
-
-  /* Planilha do Google que registra cada orçamento enviado (a mesma do site antigo).
-     Deixe em branco para desligar o registro. */
-  sheetsWebappUrl: "https://script.google.com/macros/s/AKfycbxYMQfxM_fUjEriLlDa2__LhJ54ziYX7pQMOKppM0x1um6ckkB2JC4Ju0fdRbSRNS6NAw/exec"
+  sheetsWebappUrl: "https://script.google.com/macros/s/AKfycbzPeLUoJ0dzBGzY7S0-GgtH64j0pWJZ7Q7177NE603LSld29tWf0UCerj9u7mLUCuI/exec"
 };
