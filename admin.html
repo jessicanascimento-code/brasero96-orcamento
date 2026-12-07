@@ -121,6 +121,14 @@ async function api(acao,extra){
   if(j.status==='sessao'){sair();loginView(j.mensagem);throw new Error('sessao')}
   return j;
 }
+/* pergunta a versão do Apps Script publicado (funciona até na versão antiga) */
+function versaoGS(){return new Promise(res=>{const cb='b96ping'+Date.now(),sc=document.createElement('script');let ok=false;
+  window[cb]=j=>{ok=true;res(j&&j.versao||'');delete window[cb];sc.remove()};
+  sc.src=URL_GS+'?ping=1&callback='+cb;sc.onerror=()=>{if(!ok)res(null);sc.remove()};document.head.append(sc);setTimeout(()=>{if(!ok)res(null)},10000)})}
+async function diagnostico(){const v=await versaoGS();
+  if(v===null)return 'Não consegui falar com o Apps Script. Confira se a implantação está com "Executar como: Eu" e "Quem pode acessar: Qualquer pessoa".';
+  if(!/^v12/.test(v))return `O Apps Script publicado ainda é a versão antiga (${v||'sem versão'}). No Apps Script: Implantar → Gerenciar implantações → lápis → Nova versão → Implantar.`;
+  return 'Sem conexão com a planilha. Tente de novo.'}
 function sair(){token='';user='';try{sessionStorage.removeItem('b96-token');sessionStorage.removeItem('b96-user')}catch(e){}}
 try{tab=sessionStorage.getItem('b96-tab')||'precos'}catch(e){}
 
@@ -138,12 +146,13 @@ function loginView(m=''){
   <p class="msg" id="lm">${esc(m)}</p><button class="pri" type="submit">Entrar</button>
   <a class="b" href="index.html">Voltar ao site</a></form></div>`;
   $('#le').focus();
+  versaoGS().then(v=>{if(v!==null&&/^v12/.test(v))return;diagnostico().then(t=>{const m=$('#lm');if(m&&!m.textContent)m.textContent=t})});
   $('#lf').onsubmit=async e=>{e.preventDefault();const bt=$('#lf button');bt.disabled=true;$('#lm').textContent='Entrando...';
     try{const j=await api('login',{usuario:$('#le').value.trim(),senha:$('#lp').value});
       if(j.status!=='ok'){$('#lm').textContent=j.mensagem||'Usuário ou senha incorretos.';bt.disabled=false;return}
       token=j.token;user=j.usuario;try{sessionStorage.setItem('b96-token',token);sessionStorage.setItem('b96-user',user)}catch(x){}
       start();
-    }catch(x){if(x.message!=='sessao'){$('#lm').textContent=x.message==='versao'?'O Apps Script da planilha ainda está na versão antiga. Publique a nova versão (v12).':x.message==='gs'?'O Apps Script respondeu, mas não como esperado. Confira a implantação (acesso: Qualquer pessoa).':'Sem conexão com a planilha. Tente de novo.';bt.disabled=false}}};
+    }catch(x){if(x.message!=='sessao'){$('#lm').textContent='Verificando a conexão...';$('#lm').textContent=await diagnostico();bt.disabled=false}}};
 }
 async function start(){
   if(ON){
@@ -286,7 +295,7 @@ addEventListener('beforeunload',e=>{if(S&&dirty()){e.preventDefault();e.returnVa
 
 /* ---------- início ---------- */
 if(ON){
-  if(token)api('sessao').then(j=>{if(j.status==='ok')start();else{sair();loginView()}}).catch(e=>{if(e.message!=='sessao')loginView('Sem conexão com a planilha. Recarregue a página.')});
+  if(token)api('sessao').then(j=>{if(j.status==='ok')start();else{sair();loginView()}}).catch(async e=>{if(e.message!=='sessao')loginView(await diagnostico())});
   else loginView();
 }else start();
 }
