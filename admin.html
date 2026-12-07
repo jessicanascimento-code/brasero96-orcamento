@@ -116,7 +116,8 @@ try{token=sessionStorage.getItem('b96-token')||'';user=sessionStorage.getItem('b
 /* conversa com o Apps Script da planilha (POST, para a senha não ir na URL) */
 async function api(acao,extra){
   const r=await fetch(URL_GS,{method:'POST',body:JSON.stringify(Object.assign({acao,token},extra||{}))});
-  const j=await r.json();
+  const txt=await r.text();let j;
+  try{j=JSON.parse(txt)}catch(e){throw new Error(/doPost/.test(txt)?'versao':'gs')}
   if(j.status==='sessao'){sair();loginView(j.mensagem);throw new Error('sessao')}
   return j;
 }
@@ -142,7 +143,7 @@ function loginView(m=''){
       if(j.status!=='ok'){$('#lm').textContent=j.mensagem||'Usuário ou senha incorretos.';bt.disabled=false;return}
       token=j.token;user=j.usuario;try{sessionStorage.setItem('b96-token',token);sessionStorage.setItem('b96-user',user)}catch(x){}
       start();
-    }catch(x){if(x.message!=='sessao'){$('#lm').textContent='Sem conexão com a planilha. Tente de novo.';bt.disabled=false}}};
+    }catch(x){if(x.message!=='sessao'){$('#lm').textContent=x.message==='versao'?'O Apps Script da planilha ainda está na versão antiga. Publique a nova versão (v12).':x.message==='gs'?'O Apps Script respondeu, mas não como esperado. Confira a implantação (acesso: Qualquer pessoa).':'Sem conexão com a planilha. Tente de novo.';bt.disabled=false}}};
 }
 async function start(){
   if(ON){
