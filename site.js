@@ -1,11 +1,11 @@
 /* Site do Brasero 96: desenha preços, sabores e opções a partir dos dados
-   (Supabase quando configurado; senão os dados padrão de js/dados.js). */
+   (planilha do Google, salvos pelo painel; senão os dados padrão de dados.js). */
 {
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CFG=window.B96_CONFIG||{},PAD=window.B96_PADRAO;
-const ON=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const ON=!!CFG.sheetsWebappUrl;
 const merge=d=>{const o=Object.assign({},PAD,d||{});o.personalizado=Object.assign({},PAD.personalizado,o.personalizado);if(!Array.isArray(o.personalizado.sabores))o.personalizado.sabores=PAD.personalizado.sabores;return o};
 let D=PAD;
 try{const c=JSON.parse(localStorage.getItem(ON?'b96-cache':'b96-demo')||'null');if(c&&c.precos)D=merge(c)}catch(e){}
@@ -192,11 +192,11 @@ function logLead(){
 if($('input[name=pac]:checked').value==='brasa'){bB.setAttribute('aria-pressed','true');bP.setAttribute('aria-pressed','false')}
 render();
 
-/* dados ao vivo do painel */
+/* dados ao vivo do painel (guardados na planilha pelo Apps Script) */
 if(ON){
-  fetch(`${CFG.supabaseUrl}/rest/v1/site_config?id=eq.site&select=data`,{headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey}})
+  fetch(CFG.sheetsWebappUrl+'?acao=config&t='+Date.now())
     .then(r=>r.ok?r.json():null)
-    .then(j=>{if(j&&j[0]&&j[0].data){D=merge(j[0].data);try{localStorage.setItem('b96-cache',JSON.stringify(D))}catch(e){}render()}})
+    .then(j=>{if(j&&j.status==='ok'&&j.dados&&j.dados.precos){D=merge(j.dados);try{localStorage.setItem('b96-cache',JSON.stringify(D))}catch(e){}render()}})
     .catch(()=>{});
 }
 /* no modo demonstração, o painel aberto em outra aba atualiza esta na hora */
