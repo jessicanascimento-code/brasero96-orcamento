@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel Brasero 96</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE ferramenta de trabalho, calma e clara, com a marca discreta
+   IDEA a ficha de pedidos da cozinha: abas por assunto, linhas editáveis, botão de salvar sempre à mão
+   PICTURE a própria tabela/lista em edição, grande, no topo de cada aba
+   COLOUR carvão #0b0807, superfície #15100d, fogo #ff6a00 só em ações e foco, verde #1fa855 ao salvar
+   TYPE Bebas Neue nos títulos, Barlow no resto
+   LAYOUT abas no topo, editor em uma coluna larga, barra fixa de salvar embaixo; no celular tudo empilha */
+:root{color-scheme:dark;--bg:#0b0807;--s1:#15100d;--s2:#1e1713;--line:#30251f;--ink:#f7f0ea;--mut:#b4a497;--fire:#ff6a00;--gold:#ffc21a;--ok:#1fa855;--bad:#ff6b5a;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1;margin:0}
+h2{font-size:40px}
+h3{font-size:26px}
+p{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,.b{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--s2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s var(--ease),border-color .15s var(--ease),background .15s var(--ease)}
+button:hover,.b:hover{border-color:#5a463b}
+button:active,.b:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.pri{background:linear-gradient(180deg,#ff8a1a,#e5360b);border-color:transparent;color:#fff}
+.save{background:var(--ok);border-color:transparent;color:#fff;font-size:17px;padding:0 26px}
+.ic{width:44px;padding:0;font-size:18px}
+.del:hover{border-color:var(--bad);color:var(--bad)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--s1);color:var(--ink);width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--fire);box-shadow:0 0 0 3px #ff6a0033}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--fire)}
+input.err{border-color:var(--bad)}
+label{display:grid;gap:5px;font-weight:600;font-size:14px;color:var(--mut)}
+.top{position:sticky;top:0;z-index:20;background:#0b0807ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:66px;flex-wrap:wrap}
+.top img{width:44px;height:44px;border-radius:50%}
+.top h1{font-size:28px}
+.top .sp{flex:1}
+.who{font-size:14px;color:var(--mut)}
+.demo{background:#3a2a08;color:#ffe08a;border-bottom:1px solid #6b4e10;font-size:14px;padding:10px 0}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
+.tabs button{flex:none;border-color:transparent;background:none;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--s2);border-color:var(--line);color:var(--ink)}
+.tabs button[aria-selected=true]::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--fire)}
+.pane{display:grid;gap:18px;padding-bottom:30px}
+.hint{color:var(--mut);font-size:15px;max-width:70ch}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:0 8px 8px 0;white-space:nowrap}
+td{padding:5px 8px 5px 0;vertical-align:middle}
+td.t{color:var(--mut);white-space:nowrap;text-align:right;font-size:14px}
+.money{position:relative}
+.money span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;pointer-events:none}
+.money input{padding-left:34px;text-align:right;min-width:110px}
+.num{width:100px}
+.rows{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,.6fr) auto auto;gap:8px;align-items:center;padding:6px;border-radius:12px;transition:background .2s var(--ease)}
+.r:hover{background:#ffffff06}
+.r.prem{background:#2a1f0a}
+.r.r6{grid-template-columns:34px minmax(0,1fr) minmax(0,.55fr) 130px auto auto}
+.r .n{color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);white-space:nowrap;min-height:44px;cursor:pointer}
+.acts{display:flex;gap:4px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cnt{display:flex;flex-wrap:wrap;gap:10px}
+.cnt span{padding:6px 12px;border-radius:999px;background:var(--s2);font-size:14px}
+.cnt b{color:var(--gold)}
+.hist{display:grid;gap:8px}
+.hist div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.hist span{flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0b0807f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);transform:translateY(0);transition:border-color .25s var(--ease)}
+.bar .wrap{display:flex;align-items:center;gap:10px;min-height:76px;flex-wrap:wrap;padding-block:10px}
+.bar.dirty{border-top-color:var(--fire)}
+#st{flex:1;font-weight:600}
+#st.okk{color:var(--ok)}
+#st.bad{color:var(--bad)}
+#errs{color:var(--bad);font-size:14px;margin:0;padding-left:18px}
+.login{min-height:100svh;display:grid;place-items:center;padding:24px}
+.login form{width:min(100%,400px);display:grid;gap:16px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:30px}
+.login img{width:110px;justify-self:center;border-radius:50%}
+.login h1{text-align:center;font-size:36px}
+.msg{font-size:14px;min-height:1.2em;color:var(--bad)}
+.flash{animation:fl .6s var(--ease)}
+@keyframes fl{0%{background:#1fa85533}100%{background:transparent}}
+@media(max-width:760px){.grid2,.grid4{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:28px minmax(0,1fr) auto;}.r .g{grid-column:2/-1}.r .pr{grid-column:2/-1}.r.r6{grid-template-columns:28px minmax(0,1fr) auto}.r .chk{grid-column:2}.r .acts{grid-column:3;grid-row:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="wrap" style="padding-top:40px">Carregando o painel...</p></div>
+
+<script src="js/dados.js"></script>
+<script src="js/config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const CFG=window.B96_CONFIG||{},PAD=window.B96_PADRAO;
+const ON=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const app=$('#app');
+let sb=null,user=null,S=null,saved='',undo=[],tab='precos',hist=[];
+try{tab=sessionStorage.getItem('b96-tab')||'precos'}catch(e){}
+
+/* caminho "precos.3.brasa" -> valor */
+const getP=p=>p.split('.').reduce((o,k)=>o?.[k],S);
+const setP=(p,v)=>{const k=p.split('.'),last=k.pop();const o=k.reduce((o,k)=>o[k],S);o[last]=v};
+const snap=()=>{undo.push(JSON.stringify(S));if(undo.length>80)undo.shift()};
+const dirty=()=>JSON.stringify(S)!==saved;
+
+/* ---------- login ---------- */
+function loginView(m=''){
+  app.innerHTML=`<div class="login"><form id="lf"><img src="img/logo.png" alt="Brasero 96"><h1>Painel Brasero 96</h1>
+  <label>E-mail<input id="le" type="email" autocomplete="username" required></label>
+  <label>Senha<input id="lp" type="password" autocomplete="current-password" required></label>
+  <p class="msg" id="lm">${esc(m)}</p><button class="pri" type="submit">Entrar</button>
+  <a class="b" href="index.html">Voltar ao site</a></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();$('#lm').textContent='Entrando...';
+    const {data,error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
+    if(error){$('#lm').textContent='E-mail ou senha incorretos.';return}
+    user=data.user;start();};
+}
+async function start(){
+  if(ON){
+    const {data:adm}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(!adm){await sb.auth.signOut();return loginView('Este usuário não tem permissão de administrador.')}
+    const {data,error}=await sb.from('site_config').select('data').eq('id','site').maybeSingle();
+    if(error)return loginView('Não foi possível carregar os dados. Tente de novo.');
+    S=Object.assign(clone(PAD),data?.data||{});saved=data?JSON.stringify(S):'';
+    loadHist();
+  }else{
+    let d=null;try{d=JSON.parse(localStorage.getItem('b96-demo')||'null')}catch(e){}
+    S=Object.assign(clone(PAD),d||{});saved=d?JSON.stringify(S):JSON.stringify(S);
+  }
+  shell();
+}
+async function loadHist(){
+  const {data}=await sb.from('site_config_history').select('hid,saved_at,data').eq('id','site').order('saved_at',{ascending:false}).limit(15);
+  hist=data||[];if(tab==='historico')draw();
+}
+
+/* ---------- moldura ---------- */
+const TABS=[['precos','Preços'],['sabores','Sabores'],['perso','Personalizado'],['pacotes','Pacotes'],['pagamento','Pagamento e regras'],['geral','Contato e geral'],['historico','Histórico']];
+function shell(){
+  ['brasa','premium'].forEach(k=>{if(S.pacotes[k]&&S.pacotes[k].escolher==null)S.pacotes[k].escolher=PAD.pacotes[k].escolher});
+  S.personalizado=Object.assign(clone(PAD.personalizado),S.personalizado);if(!Array.isArray(S.personalizado.sabores))S.personalizado.sabores=clone(PAD.personalizado.sabores);
+  app.innerHTML=`<header class="top"><div class="wrap"><img src="img/logo.png" alt=""><h1>Painel</h1><span class="sp"></span>
+    <span class="who">${ON?esc(user.email):''}</span><a class="b" href="index.html" target="_blank" rel="noopener">Ver site</a>${ON?'<button id="out">Sair</button>':''}</div></header>
+  ${ON?'':'<div class="demo"><div class="wrap"><b>Modo demonstração.</b> O Supabase ainda não foi configurado (js/config.js), então as alterações ficam salvas só neste navegador. Abra o site em outra aba para ver as mudanças na hora.</div></div>'}
+  <div class="wrap"><nav class="tabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</nav><div id="ed" class="pane"></div></div>
+  <div class="bar" id="bar"><div class="wrap"><span id="st"></span><button id="und" title="Ctrl+Z">Desfazer</button><button id="dis">Descartar</button><button class="save" id="sv" title="Ctrl+S">Salvar e publicar</button></div></div>`;
+  if(ON)$('#out').onclick=async()=>{if(dirty()&&!(await ask('Você tem alterações não salvas. Sair mesmo assim?')))return;await sb.auth.signOut();location.reload()};
+  $$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{sessionStorage.setItem('b96-tab',tab)}catch(e){};$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});
+  $('#und').onclick=doUndo;$('#dis').onclick=async()=>{if(await ask('Descartar todas as alterações não salvas?')){S=JSON.parse(saved||JSON.stringify(PAD));undo=[];draw()}};
+  $('#sv').onclick=save;
+  const ed=$('#ed');
+  ed.addEventListener('focusin',e=>{if(e.target.dataset.p)e.target._pre=JSON.stringify(S)});
+  ed.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;
+    let v=t.type==='checkbox'?t.checked:t.value;
+    if(t.dataset.t==='n'){v=v===''?'':Number(String(v).replace(',','.'));if(Number.isNaN(v))v=''}
+    setP(p,v);live(t);status()});
+  ed.addEventListener('change',e=>{const t=e.target;if(!t.dataset.p)return;if(t._pre&&t._pre!==JSON.stringify(S)){undo.push(t._pre);t._pre=JSON.stringify(S)}
+    if(t.dataset.redraw!=null)draw();status()});
+  ed.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b.dataset.a,b)});
+  draw();
+}
+/* atualiza totais sem redesenhar (mantém o cursor no campo) */
+function live(t){const tr=t.closest('tr');if(tr){const i=tr.dataset.i,r=S.precos[i];tr.querySelector('.tb').textContent=brl(r.brasa*r.convidados);tr.querySelector('.tp').textContent=brl(r.premium*r.convidados)}
+  if(tab==='sabores')counts()}
+function status(m,cls){
+  const st=$('#st'),d=dirty();$('#bar').classList.toggle('dirty',d);
+  $('#und').disabled=!undo.length;$('#dis').disabled=!d;$('#sv').disabled=!d&&!!saved;
+  st.className=cls||'';st.textContent=m||(d?(saved?'Alterações não salvas':'Primeira vez: confira e clique em Salvar para publicar'):'Tudo salvo. O site está atualizado.');
+}
+function doUndo(){if(!undo.length)return;S=JSON.parse(undo.pop());draw()}
+
+/* ---------- ações ---------- */
+function act(a,arg,el){
+  if(a==='restore'){const h=hist.find(x=>String(x.hid)===arg);if(h){snap();S=Object.assign(clone(PAD),h.data);tab='precos';shell();status('Versão carregada. Confira e clique em Salvar para publicar.')}return}
+  if(a==='padrao'){ask('Trocar tudo pelos dados da proposta comercial? Você ainda precisa salvar depois.').then(ok=>{if(ok){snap();S=clone(PAD);draw()}});return}
+  snap();
+  if(a==='addPreco'){const P=S.precos,l=P[P.length-1]||{convidados:0,brasa:0,premium:0};P.push({convidados:l.convidados+50,brasa:l.brasa,premium:l.premium})}
+  if(a==='addSabor')S.sabores.push({nome:'',grupo:arg||'Bovinos',premium:arg==='Carnes nobres'});
+  if(a==='addItem')getP(arg).push('');
+  if(a==='addPerso')S.personalizado.sabores.push({nome:'',grupo:'Carne bovina',preco:0,premium:false});
+  if(a==='del'){const k=arg.split('.'),i=+k.pop();getPArr(k).splice(i,1)}
+  if(a==='up'||a==='down'){const k=arg.split('.'),i=+k.pop(),A=getPArr(k),j=a==='up'?i-1:i+1;if(j<0||j>=A.length){undo.pop();return}[A[i],A[j]]=[A[j],A[i]]}
+  if(a==='sort'){S.precos.sort((x,y)=>x.convidados-y.convidados)}
+  draw();
+  if(a.startsWith('add')){const ins=$$('#ed [data-last] input');const f=$('#ed [data-focus]');(f||ins[ins.length-1])?.focus()}
+}
+const getPArr=k=>k.reduce((o,x)=>o[x],S);
+
+/* ---------- abas ---------- */
+const money=(p,v)=>`<div class="money"><span>R$</span><input data-p="${p}" data-t="n" inputmode="decimal" value="${v===''?'':esc(Number(v).toFixed(2))}"></div>`;
+const listEd=(path,ph)=>{const A=getP(path);return `<div class="rows">${A.map((x,i)=>`<div class="li"${i===A.length-1?' data-last':''}><input data-p="${path}.${i}" value="${esc(x)}" placeholder="${esc(ph)}"><div class="acts"><button class="ic" data-act="up" data-a="${path}.${i}" aria-label="Subir">↑</button><button class="ic" data-act="down" data-a="${path}.${i}" aria-label="Descer">↓</button><button class="ic del" data-act="del" data-a="${path}.${i}" aria-label="Remover">✕</button></div></div>`).join('')}</div><div><button data-act="addItem" data-a="${path}">+ Adicionar</button></div>`};
+function counts(){const n=S.sabores.filter(s=>s.nome.trim()),b=n.filter(s=>!s.premium).length;const c=$('#cnt');if(c)c.innerHTML=`<span>${esc(S.pacotes.brasa.nome)}: escolhe <b>${esc(S.pacotes.brasa.escolher)}</b> de <b>${b}</b></span><span>${esc(S.pacotes.premium.nome)}: escolhe <b>${esc(S.pacotes.premium.escolher)}</b> de <b>${n.length}</b></span><span>Só no ${esc(S.pacotes.premium.nome)}: <b>${n.length-b}</b></span>`}
+function draw(){
+  const ed=$('#ed');let h='';
+  if(tab==='precos')h=`<div><h2>Tabela de preços do rodízio</h2><p class="hint">Valor por pessoa em cada faixa de convidados. O site usa a faixa mais próxima, para cima ou para baixo: 35 convidados pagam o valor da faixa de 30, e 18 pagam o da faixa de 20. O "a partir de" do site é calculado sozinho.</p></div>
+    <div class="card scroll"><table><thead><tr><th>Convidados</th><th>${esc(S.pacotes.brasa.nome)} (por pessoa)</th><th>Total</th><th>${esc(S.pacotes.premium.nome)} (por pessoa)</th><th>Total</th><th></th></tr></thead><tbody>
+    ${S.precos.map((r,i)=>`<tr data-i="${i}"${i===S.precos.length-1?' data-last':''}><td><input class="num" data-p="precos.${i}.convidados" data-t="n" inputmode="numeric" value="${esc(r.convidados)}"></td><td>${money(`precos.${i}.brasa`,r.brasa)}</td><td class="t tb">${brl(r.brasa*r.convidados)}</td><td>${money(`precos.${i}.premium`,r.premium)}</td><td class="t tp">${brl(r.premium*r.convidados)}</td><td><button class="ic del" data-act="del" data-a="precos.${i}" aria-label="Remover faixa">✕</button></td></tr>`).join('')}
+    </tbody></table></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="addPreco">+ Adicionar faixa</button><button data-act="sort">Ordenar por convidados</button></div>`;
+  if(tab==='sabores'){const grupos=[...new Set(S.sabores.map(s=>s.grupo).filter(Boolean))];
+    h=`<div><h2>Sabores</h2><p class="hint">Marque <b>Só no ${esc(S.pacotes.premium.nome)}</b> para as carnes nobres. A ordem aqui é a ordem do site. Quantos sabores o cliente escolhe em cada pacote fica na aba Pacotes.</p></div>
+    <div class="cnt" id="cnt"></div>
+    <datalist id="grupos">${grupos.map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+    <div class="card rows">${S.sabores.map((s,i)=>`<div class="r${s.premium?' prem':''}"${i===S.sabores.length-1?' data-last':''}><span class="n">${i+1}</span><input data-p="sabores.${i}.nome" value="${esc(s.nome)}" placeholder="Nome do sabor" aria-label="Nome do sabor"${!s.nome?' data-focus':''}><input class="g" data-p="sabores.${i}.grupo" list="grupos" value="${esc(s.grupo)}" placeholder="Grupo" aria-label="Grupo" data-redraw><label class="chk"><input type="checkbox" data-p="sabores.${i}.premium" data-redraw${s.premium?' checked':''}>Só no ${esc(S.pacotes.premium.nome)}</label><div class="acts"><button class="ic" data-act="up" data-a="sabores.${i}" aria-label="Subir">↑</button><button class="ic" data-act="down" data-a="sabores.${i}" aria-label="Descer">↓</button><button class="ic del" data-act="del" data-a="sabores.${i}" aria-label="Remover">✕</button></div></div>`).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="addSabor" data-a="Bovinos">+ Adicionar sabor</button><button data-act="addSabor" data-a="Carnes nobres">+ Adicionar carne nobre</button></div>`}
+  if(tab==='pacotes')h=`<div><h2>Pacotes</h2><p class="hint">Nome, descrição curta e o que vem incluso em cada pacote.</p></div><div class="grid2">${['brasa','premium'].map(k=>`<div class="card"><h3>${esc(S.pacotes[k].nome)}</h3><label>Nome<input data-p="pacotes.${k}.nome" value="${esc(S.pacotes[k].nome)}"></label><label>Descrição<input data-p="pacotes.${k}.descricao" value="${esc(S.pacotes[k].descricao)}"></label><label>Quantos sabores o cliente escolhe<input class="num" data-p="pacotes.${k}.escolher" data-t="n" inputmode="numeric" value="${esc(S.pacotes[k].escolher??'')}"></label><label>Incluso</label>${listEd(`pacotes.${k}.inclusos`,'Item incluso')}</div>`).join('')}</div>`;
+  if(tab==='perso'){const X=S.personalizado,grupos=[...new Set(X.sabores.map(s=>s.grupo).filter(Boolean))];
+    h=`<div><h2>Personalizado</h2><p class="hint">O cliente monta as quantidades sabor por sabor e vê o valor na hora: soma dos espetos + taxa de serviço.</p></div>
+    <div class="card"><label class="chk"><input type="checkbox" data-p="personalizado.ativo"${X.ativo?' checked':''}>Mostrar a opção Personalizado no site</label>
+    <div class="grid4"><label>Pedido mínimo (espetos)<input data-p="personalizado.minimo" data-t="n" inputmode="numeric" value="${esc(X.minimo)}"></label><label>Cada toque em + soma<input data-p="personalizado.pacoteDe" data-t="n" inputmode="numeric" value="${esc(X.pacoteDe)}"></label><label>Sugestão por pessoa<input data-p="personalizado.porPessoa" data-t="n" inputmode="numeric" value="${esc(X.porPessoa)}"></label><label>Taxa fixa de serviço${money('personalizado.taxa',X.taxa>0?X.taxa:'')}</label></div></div>
+    <div><h3>Cardápio do Personalizado</h3><p class="hint">Preço de cada espeto. Marque Premium para destacar as carnes nobres.</p></div>
+    <datalist id="pgrupos">${grupos.map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+    <div class="card rows">${X.sabores.map((s,i)=>`<div class="r r6${s.premium?' prem':''}"${i===X.sabores.length-1?' data-last':''}><span class="n">${i+1}</span><input data-p="personalizado.sabores.${i}.nome" value="${esc(s.nome)}" placeholder="Nome do sabor" aria-label="Nome do sabor"${!s.nome?' data-focus':''}><input class="g" data-p="personalizado.sabores.${i}.grupo" list="pgrupos" value="${esc(s.grupo)}" placeholder="Grupo" aria-label="Grupo"><div class="pr">${money(`personalizado.sabores.${i}.preco`,s.preco>0?s.preco:'')}</div><label class="chk"><input type="checkbox" data-p="personalizado.sabores.${i}.premium" data-redraw${s.premium?' checked':''}>Premium</label><div class="acts"><button class="ic" data-act="up" data-a="personalizado.sabores.${i}" aria-label="Subir">↑</button><button class="ic" data-act="down" data-a="personalizado.sabores.${i}" aria-label="Descer">↓</button><button class="ic del" data-act="del" data-a="personalizado.sabores.${i}" aria-label="Remover">✕</button></div></div>`).join('')}</div>
+    <div><button data-act="addPerso">+ Adicionar sabor</button></div>`}
+  if(tab==='pagamento')h=`<div><h2>Pagamento e regras</h2></div><div class="card"><div class="grid4"><label>Entrada para reservar (%)<input data-p="pagamento.entrada" data-t="n" inputmode="numeric" value="${esc(S.pagamento.entrada)}"></label><label>Desconto à vista (%)<input data-p="pagamento.desconto" data-t="n" inputmode="decimal" value="${esc(S.pagamento.desconto)}"></label></div><p class="hint">O desconto aparece em destaque no topo do site. Deixe 0 para esconder.</p></div>
+    <div class="grid2"><div class="card"><h3>Formas de pagamento</h3>${listEd('pagamento.opcoes','Ex.: Parcelamento no cartão')}</div><div class="card"><h3>Bandeiras aceitas</h3>${listEd('pagamento.bandeiras','Ex.: Pix')}</div></div>
+    <div class="card"><h3>Regras do evento</h3>${listEd('regras','Escreva a regra')}</div>`;
+  if(tab==='geral')h=`<div><h2>Contato e geral</h2></div><div class="card grid2"><label>WhatsApp (com DDD)<input data-p="contato.whatsapp" inputmode="tel" value="${esc(S.contato.whatsapp)}" placeholder="85 9 9218-0121"></label><label>Instagram<input data-p="contato.instagram" value="${esc(S.contato.instagram)}" placeholder="brasero.96"></label><label>Horas de atendimento<input data-p="geral.horas" data-t="n" inputmode="numeric" value="${esc(S.geral.horas)}"></label><label>Região atendida<input data-p="geral.regiao" value="${esc(S.geral.regiao)}"></label></div>`;
+  if(tab==='historico')h=`<div><h2>Histórico</h2><p class="hint">As últimas versões salvas. Restaurar carrega a versão no painel; ela só vai para o site quando você salvar.</p></div>
+    ${ON?(hist.length?`<div class="hist">${hist.map(x=>`<div><span>${new Date(x.saved_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span><button data-act="restore" data-a="${x.hid}">Restaurar esta versão</button></div>`).join('')}</div>`:'<p class="hint">Nenhuma versão anterior ainda.</p>'):'<p class="hint">O histórico fica disponível quando o Supabase estiver configurado.</p>'}
+    <div class="card"><h3>Voltar aos dados da proposta</h3><p class="hint">Recarrega os preços, sabores e textos da proposta comercial original.</p><div><button data-act="padrao">Carregar dados da proposta</button></div></div>`;
+  ed.innerHTML=h;if(tab==='sabores')counts();status();
+}
+
+/* ---------- salvar ---------- */
+function check(){
+  const e=[];$$('#ed input.err').forEach(x=>x.classList.remove('err'));
+  const seen=new Set();S.precos.forEach((r,i)=>{if(!(r.convidados>0))e.push(`Faixa ${i+1}: número de convidados inválido.`);if(seen.has(r.convidados))e.push(`Faixa de ${r.convidados} convidados repetida.`);seen.add(r.convidados);if(!(r.brasa>0)||!(r.premium>0))e.push(`Faixa de ${r.convidados||'?'} convidados: preencha os dois valores.`)});
+  if(!S.precos.length)e.push('A tabela de preços precisa de pelo menos uma faixa.');
+  if(!S.sabores.some(s=>s.nome.trim()))e.push('Cadastre pelo menos um sabor.');
+  {const nm=S.sabores.filter(s=>s.nome.trim()),tot={brasa:nm.filter(s=>!s.premium).length,premium:nm.length};
+   ['brasa','premium'].forEach(k=>{const v=S.pacotes[k].escolher;if(!(v>0))e.push(`Pacote ${S.pacotes[k].nome}: informe quantos sabores o cliente escolhe.`);else if(v>tot[k])e.push(`Pacote ${S.pacotes[k].nome}: escolher ${v} sabores, mas só há ${tot[k]} cadastrados.`)})}
+  if(S.personalizado.ativo){S.personalizado.sabores.forEach(s=>{if(s.nome.trim()&&!(s.preco>0))e.push(`Personalizado: informe o preço de ${s.nome}.`)});if(!S.personalizado.sabores.some(s=>s.nome.trim()))e.push('Personalizado: cadastre pelo menos um sabor.')}
+  if(String(S.contato.whatsapp).replace(/\D/g,'').length<10)e.push('WhatsApp inválido: use DDD + número.');
+  return e;
+}
+async function save(){
+  const e=check();if(e.length){status(e[0],'bad');return}
+  S.precos.sort((a,b)=>a.convidados-b.convidados);
+  ['pagamento.opcoes','pagamento.bandeiras','regras','pacotes.brasa.inclusos','pacotes.premium.inclusos'].forEach(p=>setP(p,getP(p).map(x=>String(x).trim()).filter(Boolean)));
+  S.sabores=S.sabores.filter(s=>s.nome.trim()).map(s=>({nome:s.nome.trim(),grupo:(s.grupo||'Outros').trim(),premium:!!s.premium}));
+  S.personalizado.sabores=S.personalizado.sabores.filter(s=>s.nome.trim()).map(s=>({nome:s.nome.trim(),grupo:(s.grupo||'Outros').trim(),preco:Number(s.preco)||0,premium:!!s.premium}));
+  $('#sv').disabled=true;status('Salvando...');
+  if(ON){const {error}=await sb.from('site_config').upsert({id:'site',data:S});
+    if(error){status('Não foi possível salvar: '+error.message,'bad');$('#sv').disabled=false;return}
+    loadHist();
+  }else{try{localStorage.setItem('b96-demo',JSON.stringify(S))}catch(x){status('O navegador bloqueou o salvamento.','bad');return}}
+  saved=JSON.stringify(S);draw();status('Salvo! O site já mostra os novos dados.','okk');$('#ed').classList.remove('flash');void $('#ed').offsetWidth;$('#ed').classList.add('flash');
+}
+
+/* confirmação própria (o painel não usa janelas do navegador) */
+function ask(q){return new Promise(res=>{const d=document.createElement('dialog');d.style.cssText='background:var(--s1);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:420px';
+  d.innerHTML=`<p style="margin-bottom:18px">${esc(q)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button value="n">Cancelar</button><button class="pri" value="s">Confirmar</button></div>`;
+  document.body.append(d);d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.close();d.remove();res(b.value==='s')});d.showModal()})}
+
+addEventListener('keydown',e=>{if(!S)return;const m=e.ctrlKey||e.metaKey;if(m&&e.key.toLowerCase()==='s'){e.preventDefault();save()}if(m&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
+addEventListener('beforeunload',e=>{if(S&&dirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- início ---------- */
+if(ON){
+  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  s.onload=async()=>{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;start()}else loginView()};
+  s.onerror=()=>{app.innerHTML='<p class="wrap" style="padding-top:40px">Não foi possível carregar o login. Verifique a conexão e recarregue a página.</p>'};
+  document.head.append(s);
+}else start();
+}
+</script>
+</body>
+</html>
