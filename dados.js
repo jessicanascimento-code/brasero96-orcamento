@@ -1,5 +1,5 @@
 /* Dados padrão do Brasero 96 (tirados da proposta comercial).
-   O site usa estes valores enquanto o banco não responde, ou se o Supabase ainda não foi configurado.
+   O site usa estes valores enquanto a planilha não responde, ou se o config.js estiver sem a URL do Apps Script.
    No dia a dia, edite pelo painel /admin.html, não aqui. */
 window.B96_PADRAO = {
   contato: { whatsapp: "5585992180121", instagram: "brasero.96" },
