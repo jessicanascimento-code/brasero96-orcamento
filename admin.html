@@ -109,9 +109,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const clone=o=>JSON.parse(JSON.stringify(o));
 const CFG=window.B96_CONFIG||{},PAD=window.B96_PADRAO;
-const ON=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const URL_GS=CFG.sheetsWebappUrl||'',ON=!!URL_GS;
 const app=$('#app');
-let sb=null,user=null,S=null,saved='',undo=[],tab='precos',hist=[];
+let token='',user='',S=null,saved='',undo=[],tab='precos',hist=[];
+try{token=sessionStorage.getItem('b96-token')||'';user=sessionStorage.getItem('b96-user')||''}catch(e){}
+/* conversa com o Apps Script da planilha (POST, para a senha não ir na URL) */
+async function api(acao,extra){
+  const r=await fetch(URL_GS,{method:'POST',body:JSON.stringify(Object.assign({acao,token},extra||{}))});
+  const j=await r.json();
+  if(j.status==='sessao'){sair();loginView(j.mensagem);throw new Error('sessao')}
+  return j;
+}
+function sair(){token='';user='';try{sessionStorage.removeItem('b96-token');sessionStorage.removeItem('b96-user')}catch(e){}}
 try{tab=sessionStorage.getItem('b96-tab')||'precos'}catch(e){}
 
 /* caminho "precos.3.brasa" -> valor */
@@ -123,22 +132,24 @@ const dirty=()=>JSON.stringify(S)!==saved;
 /* ---------- login ---------- */
 function loginView(m=''){
   app.innerHTML=`<div class="login"><form id="lf"><img src="img/logo.png" alt="Brasero 96"><h1>Painel Brasero 96</h1>
-  <label>E-mail<input id="le" type="email" autocomplete="username" required></label>
+  <label>Usuário<input id="le" autocomplete="username" autocapitalize="none" required></label>
   <label>Senha<input id="lp" type="password" autocomplete="current-password" required></label>
   <p class="msg" id="lm">${esc(m)}</p><button class="pri" type="submit">Entrar</button>
   <a class="b" href="index.html">Voltar ao site</a></form></div>`;
-  $('#lf').onsubmit=async e=>{e.preventDefault();$('#lm').textContent='Entrando...';
-    const {data,error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#lp').value});
-    if(error){$('#lm').textContent='E-mail ou senha incorretos.';return}
-    user=data.user;start();};
+  $('#le').focus();
+  $('#lf').onsubmit=async e=>{e.preventDefault();const bt=$('#lf button');bt.disabled=true;$('#lm').textContent='Entrando...';
+    try{const j=await api('login',{usuario:$('#le').value.trim(),senha:$('#lp').value});
+      if(j.status!=='ok'){$('#lm').textContent=j.mensagem||'Usuário ou senha incorretos.';bt.disabled=false;return}
+      token=j.token;user=j.usuario;try{sessionStorage.setItem('b96-token',token);sessionStorage.setItem('b96-user',user)}catch(x){}
+      start();
+    }catch(x){if(x.message!=='sessao'){$('#lm').textContent='Sem conexão com a planilha. Tente de novo.';bt.disabled=false}}};
 }
 async function start(){
   if(ON){
-    const {data:adm}=await sb.from('admins').select('user_id').eq('user_id',user.id).maybeSingle();
-    if(!adm){await sb.auth.signOut();return loginView('Este usuário não tem permissão de administrador.')}
-    const {data,error}=await sb.from('site_config').select('data').eq('id','site').maybeSingle();
-    if(error)return loginView('Não foi possível carregar os dados. Tente de novo.');
-    S=Object.assign(clone(PAD),data?.data||{});saved=data?JSON.stringify(S):'';
+    app.innerHTML='<p class="wrap" style="padding-top:40px">Carregando os dados...</p>';
+    let j=null;try{j=await (await fetch(URL_GS+'?acao=config&t='+Date.now())).json()}catch(e){}
+    if(!j||j.status!=='ok')return loginView('Não foi possível carregar os dados. Tente de novo.');
+    S=Object.assign(clone(PAD),j.dados||{});saved=j.dados?JSON.stringify(S):'';
     loadHist();
   }else{
     let d=null;try{d=JSON.parse(localStorage.getItem('b96-demo')||'null')}catch(e){}
@@ -147,8 +158,8 @@ async function start(){
   shell();
 }
 async function loadHist(){
-  const {data}=await sb.from('site_config_history').select('hid,saved_at,data').eq('id','site').order('saved_at',{ascending:false}).limit(15);
-  hist=data||[];if(tab==='historico')draw();
+  try{const j=await api('historico');hist=j.status==='ok'?j.itens:[]}catch(e){hist=[]}
+  if(tab==='historico')draw();
 }
 
 /* ---------- moldura ---------- */
@@ -157,11 +168,11 @@ function shell(){
   ['brasa','premium'].forEach(k=>{if(S.pacotes[k]&&S.pacotes[k].escolher==null)S.pacotes[k].escolher=PAD.pacotes[k].escolher});
   S.personalizado=Object.assign(clone(PAD.personalizado),S.personalizado);if(!Array.isArray(S.personalizado.sabores))S.personalizado.sabores=clone(PAD.personalizado.sabores);
   app.innerHTML=`<header class="top"><div class="wrap"><img src="img/logo.png" alt=""><h1>Painel</h1><span class="sp"></span>
-    <span class="who">${ON?esc(user.email):''}</span><a class="b" href="index.html" target="_blank" rel="noopener">Ver site</a>${ON?'<button id="out">Sair</button>':''}</div></header>
-  ${ON?'':'<div class="demo"><div class="wrap"><b>Modo demonstração.</b> O Supabase ainda não foi configurado (config.js), então as alterações ficam salvas só neste navegador. Abra o site em outra aba para ver as mudanças na hora.</div></div>'}
+    <span class="who">${ON?esc(user):''}</span><a class="b" href="index.html" target="_blank" rel="noopener">Ver site</a>${ON?'<button id="out">Sair</button>':''}</div></header>
+  ${ON?'':'<div class="demo"><div class="wrap"><b>Modo demonstração.</b> O endereço da planilha (sheetsWebappUrl) não está preenchido no config.js, então as alterações ficam salvas só neste navegador. Abra o site em outra aba para ver as mudanças na hora.</div></div>'}
   <div class="wrap"><nav class="tabs" role="tablist">${TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${t}</button>`).join('')}</nav><div id="ed" class="pane"></div></div>
   <div class="bar" id="bar"><div class="wrap"><span id="st"></span><button id="und" title="Ctrl+Z">Desfazer</button><button id="dis">Descartar</button><button class="save" id="sv" title="Ctrl+S">Salvar e publicar</button></div></div>`;
-  if(ON)$('#out').onclick=async()=>{if(dirty()&&!(await ask('Você tem alterações não salvas. Sair mesmo assim?')))return;await sb.auth.signOut();location.reload()};
+  if(ON)$('#out').onclick=async()=>{if(dirty()&&!(await ask('Você tem alterações não salvas. Sair mesmo assim?')))return;try{await api('sair')}catch(e){}sair();location.reload()};
   $$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{sessionStorage.setItem('b96-tab',tab)}catch(e){};$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));draw()});
   $('#und').onclick=doUndo;$('#dis').onclick=async()=>{if(await ask('Descartar todas as alterações não salvas?')){S=JSON.parse(saved||JSON.stringify(PAD));undo=[];draw()}};
   $('#sv').onclick=save;
@@ -233,7 +244,7 @@ function draw(){
     <div class="card"><h3>Regras do evento</h3>${listEd('regras','Escreva a regra')}</div>`;
   if(tab==='geral')h=`<div><h2>Contato e geral</h2></div><div class="card grid2"><label>WhatsApp (com DDD)<input data-p="contato.whatsapp" inputmode="tel" value="${esc(S.contato.whatsapp)}" placeholder="85 9 9218-0121"></label><label>Instagram<input data-p="contato.instagram" value="${esc(S.contato.instagram)}" placeholder="brasero.96"></label><label>Horas de atendimento<input data-p="geral.horas" data-t="n" inputmode="numeric" value="${esc(S.geral.horas)}"></label><label>Região atendida<input data-p="geral.regiao" value="${esc(S.geral.regiao)}"></label></div>`;
   if(tab==='historico')h=`<div><h2>Histórico</h2><p class="hint">As últimas versões salvas. Restaurar carrega a versão no painel; ela só vai para o site quando você salvar.</p></div>
-    ${ON?(hist.length?`<div class="hist">${hist.map(x=>`<div><span>${new Date(x.saved_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span><button data-act="restore" data-a="${x.hid}">Restaurar esta versão</button></div>`).join('')}</div>`:'<p class="hint">Nenhuma versão anterior ainda.</p>'):'<p class="hint">O histórico fica disponível quando o Supabase estiver configurado.</p>'}
+    ${ON?(hist.length?`<div class="hist">${hist.map(x=>`<div><span>${esc(x.quando)}${x.usuario?' · '+esc(x.usuario):''}</span><button data-act="restore" data-a="${x.hid}">Restaurar esta versão</button></div>`).join('')}</div>`:'<p class="hint">Nenhuma versão anterior ainda.</p>'):'<p class="hint">O histórico fica disponível quando a planilha estiver configurada.</p>'}
     <div class="card"><h3>Voltar aos dados da proposta</h3><p class="hint">Recarrega os preços, sabores e textos da proposta comercial original.</p><div><button data-act="padrao">Carregar dados da proposta</button></div></div>`;
   ed.innerHTML=h;if(tab==='sabores')counts();status();
 }
@@ -257,8 +268,8 @@ async function save(){
   S.sabores=S.sabores.filter(s=>s.nome.trim()).map(s=>({nome:s.nome.trim(),grupo:(s.grupo||'Outros').trim(),premium:!!s.premium}));
   S.personalizado.sabores=S.personalizado.sabores.filter(s=>s.nome.trim()).map(s=>({nome:s.nome.trim(),grupo:(s.grupo||'Outros').trim(),preco:Number(s.preco)||0,premium:!!s.premium}));
   $('#sv').disabled=true;status('Salvando...');
-  if(ON){const {error}=await sb.from('site_config').upsert({id:'site',data:S});
-    if(error){status('Não foi possível salvar: '+error.message,'bad');$('#sv').disabled=false;return}
+  if(ON){let j=null;try{j=await api('salvar',{dados:S})}catch(x){if(x.message==='sessao')return}
+    if(!j||j.status!=='ok'){status('Não foi possível salvar: '+((j&&j.mensagem)||'sem conexão com a planilha'),'bad');$('#sv').disabled=false;return}
     loadHist();
   }else{try{localStorage.setItem('b96-demo',JSON.stringify(S))}catch(x){status('O navegador bloqueou o salvamento.','bad');return}}
   saved=JSON.stringify(S);draw();status('Salvo! O site já mostra os novos dados.','okk');$('#ed').classList.remove('flash');void $('#ed').offsetWidth;$('#ed').classList.add('flash');
@@ -274,10 +285,8 @@ addEventListener('beforeunload',e=>{if(S&&dirty()){e.preventDefault();e.returnVa
 
 /* ---------- início ---------- */
 if(ON){
-  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-  s.onload=async()=>{sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;start()}else loginView()};
-  s.onerror=()=>{app.innerHTML='<p class="wrap" style="padding-top:40px">Não foi possível carregar o login. Verifique a conexão e recarregue a página.</p>'};
-  document.head.append(s);
+  if(token)api('sessao').then(j=>{if(j.status==='ok')start();else{sair();loginView()}}).catch(e=>{if(e.message!=='sessao')loginView('Sem conexão com a planilha. Recarregue a página.')});
+  else loginView();
 }else start();
 }
 </script>
